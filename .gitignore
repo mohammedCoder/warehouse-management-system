@@ -1,0 +1,11 @@
+.env
+backend/.env
+.env.*
+!.env.example
+backend/.venv/
+node_modules/
+dist/
+*.dump
+__pycache__/
+*.py[cod]
+.pytest_cache/

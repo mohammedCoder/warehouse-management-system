@@ -1,0 +1,9 @@
+{
+  "name": "Warehouse Management System",
+  "short_name": "WMS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f6ef",
+  "theme_color": "#1f2933",
+  "description": "Warehouse operations and inventory management"
+}

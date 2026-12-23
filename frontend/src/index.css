@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-cream text-ink font-body;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
+
+  a {
+    @apply text-ink;
+  }
+}
