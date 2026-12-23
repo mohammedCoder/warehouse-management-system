@@ -1,5 +1,7 @@
 # Running the WMS
 
+For the full developer architecture, environment, testing, migration, troubleshooting, and deployment checklist, see [RUNBOOK.md](./RUNBOOK.md).
+
 This guide covers running the application locally with Docker Desktop and preparing a deployment for a production environment.
 
 ## Local environment (Docker Desktop)

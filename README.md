@@ -1,93 +1,112 @@
-# Warehouse Management System
+# Warehouse Management System (WMS)
 
-A multi-warehouse inventory and order-management application with customer-owned stock, customer portal isolation, and the initial foundation for staff client/facility access.
+A full-stack 3PL/e-commerce warehouse application for customer-owned inventory, receiving, putaway, cycle counting, outbound fulfillment, returns, reporting, and customer portal access.
 
-See [Runme.md](./Runme.md) for local setup, tests, and deployment guidance.
-See [USER_STORIES.md](./USER_STORIES.md) for the proposed Kuwait-first 3PL and e-commerce product backlog, pending review.
-See the [phase-specific user stories](./docs/user-stories/) for separate implementation plans.
+## Documentation
+
+- [RUNBOOK.md](./RUNBOOK.md) - developer onboarding, architecture, local setup, operations, troubleshooting, and deployment
+- [Runme.md](./Runme.md) - concise original Docker and deployment guide
+- [USER_STORIES.md](./USER_STORIES.md) - proposed Kuwait-first backlog
+- [docs/user-stories/](./docs/user-stories/) - implementation phases and acceptance gates
+
+## Quick start
+
+Requirements: Docker Desktop with Compose, and the ports selected for the web service (default `8080`).
+
+```bash
+cp .env.example .env
+# Replace POSTGRES_PASSWORD and JWT_SECRET_KEY in .env.
+docker compose up --build -d
+docker compose ps
+docker compose exec api python -m app.cli bootstrap-admin
+curl http://localhost:8080/health/ready
+```
+
+Open <http://localhost:8080>, create/sign in as the bootstrap administrator, then continue with the setup and demo-seed instructions in [RUNBOOK.md](./RUNBOOK.md).
 
 ## Technology stack
 
-| Layer | Technologies | Responsibilities |
-| --- | --- | --- |
-| Web UI | React 18, TypeScript 5, React Router 6 | Login, role-aware navigation, warehouse, product, inventory, inbound/outbound, reporting, audit, and customer portal screens |
-| UI styling/build | Tailwind CSS 3, PostCSS, Vite 6 | Styling, development server, type-checking, and optimized frontend build |
-| API | Python 3.12, FastAPI, Pydantic Settings, Uvicorn | Versioned REST API, request validation, session authentication, authorization, and health endpoints |
-| Data access | SQLAlchemy 2, Psycopg 3 | ORM models and PostgreSQL connectivity |
-| Database/schema | PostgreSQL 17, Alembic | Durable application data and versioned database migrations |
-| Authentication | Argon2 password hashing, opaque revocable sessions, HttpOnly cookies | Login/logout and protected staff/customer access |
-| Containers | Docker, Docker Compose, Nginx | Local multi-service runtime and production-built static frontend with API reverse proxy |
-| Tests | Pytest, FastAPI TestClient, SQLite in-memory | Isolated backend workflow and authorization integration test |
+| Area | Technology |
+| --- | --- |
+| Frontend | React 18, TypeScript 5, React Router 6, Vite 6, Tailwind CSS 3 |
+| Backend | Python 3.12, FastAPI, Pydantic Settings, Uvicorn, SQLAlchemy 2 |
+| Database | PostgreSQL 17, Alembic |
+| Authentication | Argon2 password hashes, opaque revocable sessions, HttpOnly cookies |
+| Runtime | Docker Compose, Nginx; rootless API image with two Uvicorn workers |
+| Testing | Pytest, FastAPI TestClient, SQLite in-memory |
 
-## Project structure
+## Repository map
 
 ```text
-.
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── deps.py              # Authentication/authorization dependencies
-│   │   │   └── v1/                  # Versioned workflows, imports, and cycle counts
-│   │   ├── core/                    # Settings and security helpers
-│   │   ├── db/                      # SQLAlchemy base and database sessions
-│   │   ├── models/                  # Persistent entities, client memberships, and relationships
-│   │   ├── schemas/                 # API request/response validation
-│   │   ├── services/                # CSV imports and XLSX/PDF generation
-│   │   ├── demo_seed.py             # Idempotent development demo dataset
-│   │   ├── cli.py                   # Admin bootstrap and optional demo seed
-│   │   └── main.py                  # FastAPI app, middleware, health endpoints
-│   ├── alembic/
-│   │   └── versions/                # Versioned tenant, receiving, fulfillment, billing, and integration migrations
-│   ├── tests/                       # Isolated API workflow tests
-│   ├── requirements.txt             # Runtime Python dependencies
-│   └── requirements-test.txt        # Test-only Python dependencies
-├── frontend/
-│   └── src/
-│       ├── api/                     # Shared API client
-│       ├── auth/                    # Browser session/auth state
-│       ├── i18n/                    # English/Arabic translations, locale formatting, and RTL state
-│       ├── offline/                 # User-scoped IndexedDB write queue and synchronization
-│       ├── components/              # Shared UI, layout, and import preview
-│       ├── pages/                   # Warehouse and customer-facing screens
-│       ├── App.tsx                  # Routes and route protection
-│       └── main.tsx                 # React entry point
-├── nginx/
-│   └── default.conf                # SPA fallback and API/health proxy routes
-├── compose.yaml                    # Local DB, API, web, and test services
-├── Dockerfile                      # Frontend build and Nginx runtime
-├── Dockerfile.api                  # API runtime and isolated test image stages
-├── .env.example                    # Local environment variable template
-├── README.md                       # Stack and project structure
-└── Runme.md                        # Local run and production deployment guide
+backend/
+  app/
+    main.py                 FastAPI application, middleware, and health routes
+    cli.py                  bootstrap-admin and seed-demo commands
+    api/deps.py             Session authentication and staff/customer authorization
+    api/v1/                REST workflows, bulk imports/exports, and cycle counts
+    core/                   Environment settings and password/session security
+    db/                     SQLAlchemy engine and request sessions
+    models/                 35 database entities and relationships
+    schemas/                Pydantic request/response payloads
+    services/               CSV/XLSX/PDF generation and import helpers
+  alembic/versions/         Ordered PostgreSQL migration chain
+  tests/                    Backend workflow and authorization tests
+frontend/src/
+  App.tsx                   Route and role guards
+  api/                      Fetch client and API data types
+  auth/                     Browser session state
+  offline/                  User-scoped IndexedDB queue and synchronization
+  pages/                    Staff and customer-facing screens
+  i18n/                     English/Arabic text and RTL state
+nginx/default.conf          SPA fallback and `/api`/`/health` proxy
+compose.yaml                Local database, API, web, and test services
+Dockerfile.api              API/runtime/test stages
+Dockerfile                  Frontend build and Nginx stage
 ```
 
-## Main workflows
+## Implemented capabilities
 
-- Staff authentication, role-based access, and audit history.
-- Client account lifecycle, enabled-facility configuration, and administrator-managed staff client/warehouse assignments. Operator APIs, exports, cycle counts, reports, and operational workflows enforce those assignments.
-- Warehouses, locations, customers, and product catalog management.
-- Blind cycle counts with scan entry, independent recounts, administrator reconciliation, and inventory version checks.
-- A4 Code128 location labels and product SKU/UPC/EAN scan resolution for keyboard-wedge handheld scanners.
-- Kuwait warehouse timezone defaults and English/Arabic RTL support across the current screens.
-- Warehouse codes and preview-first, duplicate-safe bulk pallet-location generation.
-- Admin-only CSV product and opening-inventory imports with templates, row validation, and audit records.
-- Staff XLSX and PDF exports for products and inventory.
-- Inventory adjustments, movements, and stock visibility.
-- Inbound receiving that increases on-hand stock.
-- ASN/SSCC receiving, discrepancy records, putaway, and scan-confirmed picking with idempotent retries.
-- Receipt-level request IDs and payload checks prevent duplicate receipts; changed-payload reuse is rejected.
-- Outbound allocation, shipment tracking, dispatch, returns, delivery outcomes, and COD reconciliation.
-- Effective-dated billing-rate review and exports, plus jurisdictional product classifications and broker-review packs.
-- Client-scoped integration credentials for supported order, ASN, stock, and shipment APIs.
-- Adjustable per-integration-key fixed-window rate limits with `Retry-After` responses.
-- Restricted offline queueing for receiving, pick scans, and cycle-count line updates; API responses are never cached.
-- Dashboard and reports.
-- Customer portal scoped to the authenticated customer's stock and orders.
-- Development-only demo dataset command with linked sample records for the main workflows.
-- Proposed phased delivery plans and reviewable acceptance criteria in [docs/user-stories/](./docs/user-stories/).
+- Role-based staff/customer access, warehouse/customer memberships, and audit history
+- Warehouses, locations, customers, facilities, products, inventory, adjustments, and movements
+- Blind cycle counts, recounts, reconciliation, barcode/SKU resolution, and A4 location labels
+- Inbound orders, ASN/SSCC receipt, discrepancies, putaway, and idempotent pick scans
+- Outbound allocation, dispatch, returns, delivery events, COD reconciliation, and customer portal isolation
+- CSV imports and XLSX/PDF exports, effective-dated billing, trade classifications, and integration API keys
+- English/Arabic UI support and Kuwait-first timezone defaults
+- Restricted receiving/picking/cycle-count offline queueing with server-confirmed replay
 
-## Deployment status
+## Request flow
 
-The included Compose deployment is intended for local evaluation. It is not a turnkey public-production deployment. Review [Runme.md](./Runme.md) for production requirements and hardening steps before exposing the application externally.
+```text
+Browser -> Nginx (/api/v1, /health) -> FastAPI -> SQLAlchemy -> PostgreSQL
+                                      |
+                                      +-> Cookie session + role/access checks
+                                      +-> AuditLog and inventory movements
+```
 
-The approved phased plans in [docs/user-stories/](./docs/user-stories/) track implemented scope and remaining pilot gates. Partner-specific EDI awaits a selected partner and specifications. Offline queue contents are not encrypted by the app, offline sign-in/reload is unsupported, and conflict resolution and managed-device controls need operational hardening. Arabic browser/device QA remains required, and server-generated validation details may still be English. Billing exports are operational review aids, not tax invoices; trade classifications require internal verification and do not determine legal customs treatment.
+The API uses `/api/v1` and exposes interactive documentation at `/api/docs`. Browser requests include the `wms_session` HttpOnly cookie. Operators are limited by warehouse and customer memberships; administrators bypass those membership filters.
+
+## Development commands
+
+```bash
+npm ci
+npm run typecheck
+npm run build
+docker compose --profile test run --build --rm test
+docker compose logs -f api
+docker compose exec api alembic current
+```
+
+## Deployment status and known boundaries
+
+The checked-in Compose stack is for local evaluation, not a complete public-production platform. Before production use, review [RUNBOOK.md](./RUNBOOK.md) and supply managed PostgreSQL, TLS, secrets management, backups, monitoring, migrations, and incident procedures.
+
+Not yet production-certified:
+
+- Partner-specific EDI requires partner specifications and certification
+- Offline queue contents are not encrypted by the application
+- Offline sign-in/full-offline reload is unsupported
+- Managed-device conflict resolution and device controls need operational hardening
+- Arabic browser/device QA is still required
+- Billing exports are operational review aids, not tax invoices
+- Trade classifications require internal review and do not determine legal customs treatment
