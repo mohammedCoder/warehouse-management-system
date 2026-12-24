@@ -61,6 +61,15 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - wms_network
+    restart: unless-stopped
+
   test:
     profiles: ["test"]
     build:
@@ -77,3 +86,6 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  wms_network:

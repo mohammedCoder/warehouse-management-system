@@ -67,6 +67,8 @@ function getErrorMessage(detail: unknown, fallback: string): string {
   return fallback;
 }
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
@@ -74,7 +76,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`/api/v1${path}`, {
+  const url = new URL(path, apiBaseUrl);
+  const response = await fetch(url, {
     ...init,
     headers,
     credentials: "include",
@@ -100,7 +103,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export async function downloadFile(path: string, filename: string): Promise<void> {
-  const response = await fetch(`/api/v1${path}`, { credentials: "include" });
+  const url = new URL(path, apiBaseUrl);
+  const response = await fetch(url, { credentials: "include" });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const detail =

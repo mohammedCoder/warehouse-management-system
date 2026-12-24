@@ -771,7 +771,7 @@ def login(
         expires=expires_at,
         httponly=True,
         secure=settings.session_cookie_secure,
-        samesite="lax",
+        samesite=settings.session_cookie_samesite,
         path="/",
     )
     return {"user": _user_data(user)}
@@ -802,7 +802,7 @@ def logout(
         key=settings.session_cookie_name,
         httponly=True,
         secure=settings.session_cookie_secure,
-        samesite="lax",
+        samesite=settings.session_cookie_samesite,
         path="/",
     )
     response.status_code = status.HTTP_204_NO_CONTENT
