@@ -1,0 +1,34 @@
+/* Minimal Glassmorphism Sidebar Styles */
+
+/* Sidebar container - hidden by default, shown via JS */
+.sidebar-aside {
+  @fixed left-0 top-0 bottom-0;
+  @transition-transform duration-300 ease-out;
+  @z-50;
+  @pointer-events-auto;
+}
+
+/* Collapsed width state */
+.sidebar-collapsed {
+  @w-16;
+}
+
+/* Expanded width */
+.sidebar-expanded {
+  @w-64;
+}
+
+/* Overlay backdrop */
+.sidebar-overlay {
+  @absolute inset-0;
+  @bg-black/40;
+  @select-none;
+  @z-40;
+  @transition-opacity duration-300;
+}
+
+/* Focus states for accessibility */
+.sidebar-aside :focus {
+  @outline-none;
+  @ring-2 @ring-white/30 @ring-offset-2;
+}
